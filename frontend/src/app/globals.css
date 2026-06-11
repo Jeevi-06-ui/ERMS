@@ -1,0 +1,183 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #03050d;
+  --background-soft: #080c1a;
+  --surface: rgba(10, 16, 37, 0.55);
+  --surface-strong: rgba(15, 23, 42, 0.8);
+  --foreground: #ffffff;
+  --muted: #8b9bb4;
+  --muted-foreground: #8b9bb4;
+  --border: rgba(255, 255, 255, 0.15);
+  --ring: rgba(74, 141, 255, 0.5);
+  --primary: #4a8dff;
+  --primary-foreground: #ffffff;
+  --secondary: #1a2238;
+  --secondary-foreground: #ffffff;
+  --accent: #4a8dff;
+  --accent-soft: #6ea8ff;
+  --accent-2: #c8b7ff;
+  --accent-2-soft: #e3d9ff;
+  --destructive: #ff4a4a;
+  --destructive-foreground: #ffffff;
+  --card: #0a1025;
+  --card-foreground: #ffffff;
+  --popover: #0a1025;
+  --popover-foreground: #ffffff;
+  
+  --shadow-soft: 0 20px 60px rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 28px 80px rgba(0, 0, 0, 0.6);
+  --glow-blue: 0 0 35px rgba(74, 141, 255, 0.35);
+  --glow-lavender: 0 0 35px rgba(200, 183, 255, 0.35);
+
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: "Geist", "Inter", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Geist", "Inter", sans-serif;
+    overflow-x: hidden;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@media (pointer: fine) {
+  * {
+    /* cursor: none !important; */
+  }
+}
+
+::selection {
+  background: rgba(74, 141, 255, 0.18);
+  color: var(--foreground);
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+/* Glassmorphism system */
+.glass {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(20px);
+}
+
+.glass-strong {
+  background: var(--surface-strong);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: var(--shadow-elevated);
+  backdrop-filter: blur(22px);
+}
+
+.glass-panel {
+  background: rgba(10, 16, 37, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(20px);
+}
+
+/* Premium card glow elements */
+.card-glow {
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(74, 141, 255, 0.45), rgba(200, 183, 255, 0.45));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.3;
+  transition: opacity 0.4s ease;
+}
+
+.card-glow:hover::before {
+  opacity: 1;
+}
+
+.card-glow:hover {
+  box-shadow: 0 25px 70px rgba(74, 141, 255, 0.16), 0 0 30px rgba(74, 141, 255, 0.08);
+}
+
+/* Glass Sheen transition effect */
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-sheen::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.25) 30%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.25) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(25deg);
+  transition: left 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.card-sheen:hover::after {
+  left: 180%;
+  opacity: 1;
+}
+
+/* Holographic glow text effects */
+.text-holo-glow {
+  text-shadow: 0 0 20px rgba(74, 141, 255, 0.15), 0 0 40px rgba(200, 183, 255, 0.1);
+}
