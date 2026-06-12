@@ -1,11 +1,39 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Building2, Github, Mail } from "lucide-react";
+import { Building2, Mail } from "lucide-react";
+import { FaGithub } from "react-icons/fa";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      // Wait for auth context to update and redirect
+      router.push("/dashboard"); 
+    } catch (err: any) {
+      console.error(err);
+      setError("Failed to sign in. Please check your credentials.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[var(--background)] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background gradients */}
@@ -18,7 +46,7 @@ export default function LoginPage() {
           className="flex justify-center"
         >
           <div className="w-12 h-12 rounded-xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] flex items-center justify-center shadow-[0_0_20px_rgba(74,141,255,0.4)]">
-            <Building2 className="w-6 h-6 text-white" />
+            <Building2 className="w-6 h-6 text-[var(--foreground)]" />
           </div>
         </motion.div>
         
@@ -38,8 +66,15 @@ export default function LoginPage() {
         transition={{ delay: 0.2 }}
         className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10"
       >
-        <div className="glass-strong py-8 px-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:rounded-[2rem] sm:px-10 card-glow border border-white/10">
-          <form className="space-y-6" action="#" method="POST">
+        <div className="glass-strong py-8 px-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:rounded-[2rem] sm:px-10 card-glow border border-[var(--glass-border)]">
+          
+          {error && (
+            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/50 text-red-400 text-sm text-center">
+              {error}
+            </div>
+          )}
+
+          <form className="space-y-6" onSubmit={handleLogin}>
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-[var(--muted)]">
                 Email address
@@ -51,7 +86,9 @@ export default function LoginPage() {
                   type="email"
                   autoComplete="email"
                   required
-                  className="appearance-none block w-full px-4 py-3 border border-white/10 rounded-xl shadow-sm bg-[rgba(10,16,37,0.4)] placeholder-[var(--muted)] text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="appearance-none block w-full px-4 py-3 border border-[var(--glass-border)] rounded-xl shadow-sm bg-[var(--glass-bg)] placeholder-[var(--muted)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
                   placeholder="name@company.com"
                 />
               </div>
@@ -68,7 +105,9 @@ export default function LoginPage() {
                   type="password"
                   autoComplete="current-password"
                   required
-                  className="appearance-none block w-full px-4 py-3 border border-white/10 rounded-xl shadow-sm bg-[rgba(10,16,37,0.4)] placeholder-[var(--muted)] text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="appearance-none block w-full px-4 py-3 border border-[var(--glass-border)] rounded-xl shadow-sm bg-[var(--glass-bg)] placeholder-[var(--muted)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
                   placeholder="••••••••"
                 />
               </div>
@@ -80,7 +119,7 @@ export default function LoginPage() {
                   id="remember-me"
                   name="remember-me"
                   type="checkbox"
-                  className="h-4 w-4 text-[var(--accent)] focus:ring-[var(--accent)] border-white/10 rounded bg-[rgba(10,16,37,0.4)]"
+                  className="h-4 w-4 text-[var(--accent)] focus:ring-[var(--accent)] border-[var(--glass-border)] rounded bg-[var(--glass-bg)]"
                 />
                 <label htmlFor="remember-me" className="ml-2 block text-sm text-[var(--muted)]">
                   Remember me
@@ -95,8 +134,12 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <Button type="button" className="w-full flex justify-center py-6 px-4 border border-transparent rounded-xl shadow-sm text-md font-medium text-white bg-[linear-gradient(135deg,var(--accent),#6b4ce6)] hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--background)] focus:ring-[var(--accent)] transition-all">
-                Sign in
+              <Button 
+                type="submit" 
+                disabled={loading}
+                className="w-full flex justify-center py-6 px-4 border border-transparent rounded-xl shadow-sm text-md font-medium text-[var(--foreground)] bg-[linear-gradient(135deg,var(--accent),#6b4ce6)] hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--background)] focus:ring-[var(--accent)] transition-all disabled:opacity-50"
+              >
+                {loading ? "Signing in..." : "Sign in"}
               </Button>
             </div>
           </form>
@@ -104,10 +147,10 @@ export default function LoginPage() {
           <div className="mt-6">
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-white/10" />
+                <div className="w-full border-t border-[var(--glass-border)]" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-[var(--surface-strong)] text-[var(--muted)]">
+                <span className="px-2 bg-[var(--surface)] text-[var(--muted)]">
                   Or continue with
                 </span>
               </div>
@@ -115,20 +158,20 @@ export default function LoginPage() {
 
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div>
-                <Button variant="outline" className="w-full flex justify-center py-5 border-white/10 bg-white/5 hover:bg-white/10 transition-all rounded-xl">
-                  <Mail className="h-5 w-5 text-white" />
+                <Button variant="outline" className="w-full flex justify-center py-5 border-[var(--glass-border)] bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] transition-all rounded-xl">
+                  <Mail className="h-5 w-5 text-[var(--foreground)]" />
                 </Button>
               </div>
               <div>
-                <Button variant="outline" className="w-full flex justify-center py-5 border-white/10 bg-white/5 hover:bg-white/10 transition-all rounded-xl">
-                  <Github className="h-5 w-5 text-white" />
+                <Button variant="outline" className="w-full flex justify-center py-5 border-[var(--glass-border)] bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] transition-all rounded-xl">
+                  <FaGithub className="h-5 w-5 text-[var(--foreground)]" />
                 </Button>
               </div>
             </div>
           </div>
           
           <div className="mt-8 text-center">
-            <Link href="/" className="text-sm font-medium text-[var(--muted)] hover:text-white transition-colors flex items-center justify-center gap-1">
+            <Link href="/" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors flex items-center justify-center gap-1">
               &larr; Back to home
             </Link>
           </div>

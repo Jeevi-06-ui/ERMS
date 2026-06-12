@@ -1,41 +1,75 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
-
-@plugin "tailwindcss-animate";
-
+/* @plugin "tailwindcss-animate"; */
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  --background: #03050d;
-  --background-soft: #080c1a;
-  --surface: rgba(10, 16, 37, 0.55);
-  --surface-strong: rgba(15, 23, 42, 0.8);
-  --foreground: #ffffff;
-  --muted: #8b9bb4;
-  --muted-foreground: #8b9bb4;
-  --border: rgba(255, 255, 255, 0.15);
-  --ring: rgba(74, 141, 255, 0.5);
-  --primary: #4a8dff;
-  --primary-foreground: #ffffff;
-  --secondary: #1a2238;
-  --secondary-foreground: #ffffff;
-  --accent: #4a8dff;
-  --accent-soft: #6ea8ff;
-  --accent-2: #c8b7ff;
-  --accent-2-soft: #e3d9ff;
-  --destructive: #ff4a4a;
-  --destructive-foreground: #ffffff;
-  --card: #0a1025;
-  --card-foreground: #ffffff;
-  --popover: #0a1025;
-  --popover-foreground: #ffffff;
-  
-  --shadow-soft: 0 20px 60px rgba(0, 0, 0, 0.4);
-  --shadow-elevated: 0 28px 80px rgba(0, 0, 0, 0.6);
-  --glow-blue: 0 0 35px rgba(74, 141, 255, 0.35);
-  --glow-lavender: 0 0 35px rgba(200, 183, 255, 0.35);
+@layer base {
+  :root {
+    /* iOS 26 / One UI 9 Light Theme */
+    --background: #f2f2f7; /* Apple system grey 6 */
+    --foreground: #000000;
+    
+    --surface: #ffffff;
+    --surface-strong: #ffffff;
+    --surface-hover: #e5e5ea; /* Apple system grey 5 */
+    
+    --accent: #007aff; /* Apple Blue */
+    --accent-soft: #5ac8fa; /* Apple Light Blue */
+    --accent-2: #5856d6; /* Apple Indigo */
+    
+    --muted: #8e8e93; /* Apple System Grey */
+    --border: rgba(0, 0, 0, 0.08);
+    
+    --glass-bg: rgba(255, 255, 255, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.5);
+    --glass-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
 
-  --radius: 0.75rem;
+    --ring: rgba(0, 122, 255, 0.5);
+    --primary: #007aff;
+    --primary-foreground: #ffffff;
+    --secondary: #f2f2f7;
+    --secondary-foreground: #000000;
+    --accent-2-soft: #e5e5ea;
+    --destructive: #ff3b30;
+    --destructive-foreground: #ffffff;
+    --card: #ffffff;
+    --card-foreground: #000000;
+    --popover: #ffffff;
+    --popover-foreground: #000000;
+    
+    --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.04);
+    --shadow-elevated: 0 20px 60px rgba(0, 0, 0, 0.08);
+    --glow-blue: 0 0 40px rgba(0, 122, 255, 0.2);
+    --glow-lavender: 0 0 40px rgba(88, 86, 214, 0.2);
+
+    --radius: 1.5rem; /* Massive Squircle Radius */
+  }
+
+  .dark {
+    /* iOS 26 / One UI 9 Dark Theme */
+    --background: #000000; /* Pure OLED Black */
+    --foreground: #ffffff;
+    
+    --surface: #1c1c1e; /* Apple dark elevated surface */
+    --surface-strong: #2c2c2e;
+    --surface-hover: #3a3a3c;
+    
+    --accent: #0a84ff; /* Apple Dark Blue */
+    --accent-soft: #64d2ff;
+    --accent-2: #5e5ce6;
+    
+    --muted: #98989d;
+    --border: rgba(255, 255, 255, 0.08);
+    
+    --glass-bg: rgba(28, 28, 30, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+
+    --card: #1c1c1e;
+    --card-foreground: #ffffff;
+    --popover: #1c1c1e;
+    --popover-foreground: #ffffff;
+  }
 }
 
 @theme inline {
@@ -97,24 +131,27 @@
 
 /* Glassmorphism system */
 .glass {
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
 }
 
 .glass-strong {
-  background: var(--surface-strong);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: var(--shadow-elevated);
-  backdrop-filter: blur(22px);
+  background: var(--surface);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
 }
 
 .glass-panel {
-  background: rgba(10, 16, 37, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  background: var(--glass-bg);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 /* Premium card glow elements */
@@ -181,3 +218,39 @@
 .text-holo-glow {
   text-shadow: 0 0 20px rgba(74, 141, 255, 0.15), 0 0 40px rgba(200, 183, 255, 0.1);
 }
+
+/* Standard Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+.animate-fade-in-up {
+  opacity: 0;
+  animation: fadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; /* Spring animation */
+}
+
+/* Base button and card hover spring effects */
+.spring-hover {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, filter 0.4s ease;
+}
+.spring-hover:hover {
+  transform: scale(0.97);
+  filter: brightness(1.05);
+}
+.spring-hover:active {
+  transform: scale(0.94);
+}
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-500 { animation-delay: 500ms; }
