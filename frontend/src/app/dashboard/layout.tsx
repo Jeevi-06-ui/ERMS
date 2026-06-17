@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Header } from "@/components/dashboard/Header";
+import { PageTransition } from "@/components/PageTransition";
 
 export default function DashboardLayout({
   children,
@@ -32,9 +33,6 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen bg-[var(--background)] overflow-hidden text-[var(--foreground)] relative">
-      {/* Background glowing effects for the entire dashboard */}
-      <div className="absolute inset-x-0 top-0 h-[58rem] bg-[radial-gradient(circle_at_top,var(--glass-border)_0%,transparent_38%),radial-gradient(circle_at_15%_22%,rgba(74,141,255,0.08),transparent_28%)] pointer-events-none z-0" />
-      
       {/* Sidebar */}
       <Sidebar />
 
@@ -42,10 +40,10 @@ export default function DashboardLayout({
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
         <Header />
         
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 custom-scrollbar flex flex-col min-h-0">
-          <div className="w-full flex-1 flex flex-col min-h-0">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 custom-scrollbar flex flex-col min-h-0 relative">
+          <PageTransition>
             {children}
-          </div>
+          </PageTransition>
         </main>
       </div>
     </div>

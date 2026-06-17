@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { auth } from "@/lib/firebase";
@@ -149,8 +150,7 @@ export default function DashboardOverview() {
     return (
       <div className="space-y-8 animate-fade-in-up">
         {/* Welcome Banner */}
-        <div className="relative overflow-hidden rounded-3xl glass-panel p-8 md:p-10 border border-[var(--glass-border)] shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--accent)] opacity-20 blur-[100px] rounded-full translate-x-1/2 -translate-y-1/2" />
+        <div className="bg-[var(--surface)] p-8 md:p-10 border border-[var(--border)] rounded-[0.5rem]">
           <div className="relative z-10 max-w-2xl">
             <h1 className="text-3xl md:text-4xl font-bold text-[var(--foreground)] mb-3 flex items-center gap-3">
               Welcome back, {user?.displayName || 'User'} <span className="animate-wave inline-block origin-[70%_70%]">👋</span>
@@ -163,16 +163,16 @@ export default function DashboardOverview() {
 
         {/* Quick Actions Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="glass-strong p-8 rounded-3xl border border-[var(--glass-border)] hover:border-[var(--glass-border)] transition-colors card-sheen">
+          <div className="bg-[var(--surface)] p-8 rounded-[0.5rem] border border-[var(--border)] hover:shadow-md transition-shadow">
             <h3 className="text-xl font-bold text-[var(--foreground)] mb-2">My Tasks</h3>
             <p className="text-[var(--muted)] mb-6">You have 3 active tasks</p>
-            <button className="w-full py-3 rounded-xl bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] text-[var(--foreground)] font-medium transition-colors border border-[var(--glass-border)]">
+            <button className="w-full py-2 rounded bg-[var(--surface-hover)] text-[var(--foreground)] font-medium transition-colors border border-[var(--border)] hover:bg-[var(--surface)]">
               View Tasks
             </button>
           </div>
           
-          <div className="glass-strong p-8 rounded-3xl border border-[rgba(74,141,255,0.2)] hover:border-[rgba(74,141,255,0.4)] transition-colors card-glow relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-[rgba(74,141,255,0.1)] to-transparent" />
+          <div className="bg-[var(--surface)] p-8 rounded-[0.5rem] border border-[var(--border)] hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-2-soft)] to-transparent opacity-50" />
             <div className="relative z-10">
               <h3 className="text-xl font-bold text-[var(--foreground)] mb-2">Attendance</h3>
               <p className="text-[var(--muted)] mb-6">
@@ -180,14 +180,14 @@ export default function DashboardOverview() {
               </p>
               
               {hasMarkedAttendance ? (
-                <button disabled className="w-full py-3 rounded-xl bg-green-500/20 text-green-400 font-medium border border-green-500/30 flex justify-center items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5" /> Present
+                <button disabled className="w-full py-2 rounded bg-[var(--surface)] text-[var(--accent-2)] font-medium border border-[var(--border)] flex justify-center items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" /> Present
                 </button>
               ) : (
                 <button 
                   onClick={handleMarkAttendance}
                   disabled={markingAttendance}
-                  className="w-full py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-soft)] text-[var(--foreground)] font-medium transition-colors shadow-[0_0_20px_rgba(74,141,255,0.3)] disabled:opacity-50"
+                  className="w-full py-2 rounded bg-[var(--accent)] hover:bg-[var(--accent-soft)] text-white font-medium transition-colors disabled:opacity-50"
                 >
                   {markingAttendance ? "Marking..." : "Mark Present"}
                 </button>
@@ -234,63 +234,87 @@ export default function DashboardOverview() {
     { title: "System Health", value: stats.systemHealth, change: "Stable", icon: Activity, color: "#4aff8b" },
   ];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20, scale: 0.95 },
+    show: { 
+      opacity: 1, 
+      y: 0, 
+      scale: 1,
+      transition: { type: "spring", stiffness: 300, damping: 24 }
+    }
+  };
+
   if (loadingStats) {
     return <div className="animate-pulse h-96 bg-[var(--surface-hover)] rounded-3xl" />;
   }
 
   return (
-    <div className="space-y-8 animate-fade-in-up">
+    <div className="space-y-6 animate-fade-in-up">
       {/* Welcome Banner */}
-      <div className="glass-panel p-8 rounded-3xl relative overflow-hidden card-sheen">
-        <div className="absolute top-0 right-0 p-8 opacity-20 pointer-events-none">
-          <TrendingUp className="w-32 h-32 text-[var(--accent)]" />
-        </div>
-        <div className="relative z-10">
-          <h1 className="text-3xl font-display font-bold text-[var(--foreground)] mb-2">
-            Welcome back, {user?.email?.split('@')[0] || "Admin"} 👋
+      <div className="bg-[var(--surface)] p-6 md:p-8 rounded-[0.5rem] border border-[var(--border)] shadow-sm flex flex-col md:flex-row md:items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-medium text-[var(--foreground)] mb-1">
+            Welcome back, {user?.email?.split('@')[0] || "Admin"}
           </h1>
-          <p className="text-[var(--muted)] max-w-2xl">
-            Here's what's happening across Jeevix Technologies today. System load is normal and 18 new intern applications require review.
+          <p className="text-[var(--muted)] text-sm">
+            Here's what's happening across Jeevix Technologies today.
           </p>
-          
-          <div className="flex gap-4 mt-6">
-            <Link href="/dashboard/users" className="flex items-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-soft)] text-[var(--foreground)] px-5 py-2.5 rounded-xl text-sm font-medium transition-colors shadow-[0_0_20px_rgba(74,141,255,0.3)]">
-              <UserPlus className="w-4 h-4" /> Add User
-            </Link>
-            <button 
-              onClick={() => setIsProjectModalOpen(true)}
-              className="flex items-center gap-2 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] border border-[var(--glass-border)] text-[var(--foreground)] px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"
-            >
-              <FolderPlus className="w-4 h-4" /> New Project
-            </button>
-          </div>
+        </div>
+        <div className="flex gap-3 mt-4 md:mt-0">
+          <Link href="/dashboard/users" className="flex items-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-soft)] text-white px-4 py-2 rounded text-sm font-medium transition-colors shadow-sm">
+            <UserPlus className="w-4 h-4" /> Add User
+          </Link>
+          <button 
+            onClick={() => setIsProjectModalOpen(true)}
+            className="flex items-center gap-2 bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--foreground)] px-4 py-2 rounded text-sm font-medium transition-colors shadow-sm"
+          >
+            <FolderPlus className="w-4 h-4" /> New Project
+          </button>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+      >
         {statCards.map((stat, i) => (
-          <div key={i} className="glass-strong p-6 rounded-2xl border border-[var(--glass-border)] hover:border-[var(--glass-border)] transition-colors card-glow group">
+          <motion.div 
+            key={i} 
+            variants={itemVariants}
+            whileHover={{ y: -2 }}
+            className="bg-[var(--surface)] p-6 rounded-[0.5rem] border border-[var(--border)] hover:shadow-md transition-all group"
+          >
             <div className="flex justify-between items-start mb-4">
               <div 
-                className="w-12 h-12 rounded-xl flex items-center justify-center bg-opacity-10 border border-opacity-20"
-                style={{ backgroundColor: `${stat.color}15`, borderColor: `${stat.color}30` }}
+                className="w-10 h-10 rounded flex items-center justify-center bg-opacity-10"
+                style={{ backgroundColor: `${stat.color}15` }}
               >
-                <stat.icon className="w-6 h-6" style={{ color: stat.color }} />
+                <stat.icon className="w-5 h-5" style={{ color: stat.color }} />
               </div>
-              <span className="flex items-center text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--surface-hover)] text-[var(--muted)]">
+              <span className="flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--muted)]">
                 {stat.change}
               </span>
             </div>
             <div>
-              <h3 className="text-3xl font-display font-bold text-[var(--foreground)] mb-1 group-hover:scale-105 transform origin-left transition-transform duration-300">
+              <h3 className="text-2xl font-bold text-[var(--foreground)] mb-1">
                 {stat.value}
               </h3>
               <p className="text-[var(--muted)] text-sm">{stat.title}</p>
             </div>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Recent Activity */}

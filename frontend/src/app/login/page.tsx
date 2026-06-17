@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { AnimatedBackground } from "@/components/AnimatedBackground";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,17 +28,20 @@ export default function LoginPage() {
       // Wait for auth context to update and redirect
       router.push("/dashboard"); 
     } catch (err: any) {
-      console.error(err);
-      setError("Failed to sign in. Please check your credentials.");
+      // Provide more specific error messages based on Firebase codes
+      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+        setError("Invalid email or password. Please try again.");
+      } else {
+        setError("Failed to sign in. Please check your connection or credentials.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[var(--background)] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background gradients */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(74,141,255,0.08)_0%,transparent_70%)] pointer-events-none" />
+    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+      <AnimatedBackground />
       
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
         <motion.div 

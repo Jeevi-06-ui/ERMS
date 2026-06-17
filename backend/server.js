@@ -17,9 +17,12 @@ const Project = require('./models/Project');
 const Subtask = require('./models/Subtask');
 const Attendance = require('./models/Attendance');
 const Document = require('./models/Document');
+const documentRoutes = require('./routes/documentRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 const Leave = require('./models/Leave');
 const Message = require('./models/Message');
 const { getAuth } = require('firebase-admin/auth');
+const { sendEmail } = require('./services/emailService');
 
 const app = express();
 const http = require('http');
@@ -37,6 +40,10 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// API Module Routes
+app.use('/api/documents', documentRoutes);
+app.use('/api/reports', reportRoutes);
 
 // Serve uploaded files statically
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -166,6 +173,20 @@ app.post('/api/users', verifyToken, async (req, res) => {
 
     await newUser.save();
     
+    // 3. Send Welcome Email via Nodemailer
+    await sendEmail(
+      email,
+      "Welcome to Jeevix ERMS",
+      `<h2>Welcome to Jeevix, ${name}!</h2>
+       <p>Your account has been created with the role of <strong>${role.replace('_', ' ').toUpperCase()}</strong>.</p>
+       <p>Here are your login credentials:</p>
+       <ul>
+         <li><strong>Email:</strong> ${email}</li>
+         <li><strong>Password:</strong> ${password}</li>
+       </ul>
+       <p>Please log in to the ERMS dashboard and change your password when possible.</p>`
+    ).catch(err => console.error('Failed to send welcome email:', err));
+    
     res.status(201).json({ message: 'User created successfully', user: newUser });
   } catch (error) {
     console.error('Error creating user:', error);
@@ -283,6 +304,25 @@ app.post('/api/projects', verifyToken, async (req, res) => {
     });
 
     await newProject.save();
+
+    // Send email to all assigned members
+    if (members && members.length > 0) {
+      const assignedUsers = await User.find({ _id: { $in: members } });
+      for (const u of assignedUsers) {
+        if (u.email) {
+          await sendEmail(
+            u.email,
+            "New Project Assignment: " + title,
+            `<h2>You have been assigned to a new project</h2>
+             <p>Project: <strong>${title}</strong></p>
+             <p>Description: ${description}</p>
+             <p>Priority: ${priority || 'medium'}</p>
+             <p>Log in to Jeevix ERMS to view your tasks.</p>`
+          ).catch(err => console.error('Failed to send project assignment email:', err));
+        }
+      }
+    }
+
     res.status(201).json({ message: 'Project created successfully', project: newProject });
   } catch (error) {
     console.error('Error creating project:', error);

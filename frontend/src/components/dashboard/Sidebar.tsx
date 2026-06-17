@@ -15,8 +15,12 @@ import {
   Settings,
   Building2,
   CalendarDays,
-  MessageSquare
+  MessageSquare,
+  ClipboardList,
+  LogOut
 } from "lucide-react";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 const navItems = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard, roles: ["super_admin", "hr", "mentor", "employee", "intern"] },
@@ -27,6 +31,7 @@ const navItems = [
   { name: "Attendance", href: "/dashboard/attendance", icon: CalendarClock, roles: ["super_admin", "hr"] },
   { name: "Leaves", href: "/dashboard/leaves", icon: CalendarDays, roles: ["super_admin", "hr", "employee", "intern"] },
   { name: "Documents", href: "/dashboard/documents", icon: FileText, roles: ["super_admin", "hr", "employee", "intern"] },
+  { name: "Reports", href: "/dashboard/reports", icon: ClipboardList, roles: ["super_admin", "hr", "mentor", "intern"] },
   { name: "Chat", href: "/dashboard/chat", icon: MessageSquare, roles: ["super_admin", "hr", "mentor", "employee", "intern"] },
   { name: "Analytics", href: "/dashboard/analytics", icon: LineChart, roles: ["super_admin", "hr"] },
   { name: "Settings", href: "/dashboard/settings", icon: Settings, roles: ["super_admin"] },
@@ -34,20 +39,27 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { role } = useAuth(); // Import useAuth to get role
+  const { role, dbUser } = useAuth(); // Import useAuth to get role and user details
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Failed to log out", error);
+    }
+  };
 
   // Filter items based on user role
   // If role is null (loading), we can default to showing nothing or a skeleton
   const visibleNavItems = navItems.filter(item => !role || item.roles.includes(role));
 
   return (
-    <div className="hidden md:flex flex-col py-6 pl-6">
-      <aside className="w-64 flex-1 flex flex-col rounded-[32px] border border-[var(--glass-border)] bg-[var(--surface)] shadow-[0_20px_40px_rgba(0,0,0,0.08)] relative z-20 overflow-hidden spring-hover">
-        <div className="h-24 flex items-center justify-center border-b border-[var(--border)]">
-          <Link href="/" className="text-2xl font-bold tracking-tighter text-[var(--foreground)] font-display flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[var(--foreground)] flex items-center justify-center shadow-[0_10px_20px_rgba(0,0,0,0.1)]">
-              <Building2 className="w-5 h-5 text-[var(--background)]" />
-            </div>
+    <div className="hidden md:flex flex-col bg-[var(--surface)] border-r border-[var(--border)]">
+      <aside className="w-64 flex-1 flex flex-col relative z-20">
+        <div className="h-16 flex items-center px-6 border-b border-[var(--border)]">
+          <Link href="/" className="text-xl font-medium tracking-tight text-[var(--foreground)] flex items-center gap-2">
+            <Building2 className="w-6 h-6 text-[var(--accent)]" />
             Jeevix
           </Link>
         </div>
@@ -59,13 +71,13 @@ export function Sidebar() {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center px-4 py-3.5 text-[15px] font-bold rounded-2xl transition-all ${
+                className={`flex items-center px-4 py-2.5 text-[14px] font-medium rounded-r-full mr-4 transition-colors ${
                   isActive
-                    ? "bg-[var(--foreground)] text-[var(--background)] shadow-[0_8px_20px_rgba(0,0,0,0.1)]"
-                    : "text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]"
+                    ? "bg-[var(--accent-2-soft)] text-[var(--accent)] font-semibold"
+                    : "text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
                 }`}
               >
-                <item.icon className={`mr-4 h-5 w-5 ${isActive ? "text-[var(--background)]" : "text-[var(--muted)]"}`} />
+                <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-[var(--accent)]" : "text-[var(--muted)]"}`} />
                 {item.name}
               </Link>
             );
@@ -73,11 +85,26 @@ export function Sidebar() {
         </nav>
 
         <div className="p-4 border-t border-[var(--border)]">
-          <div className="bg-[var(--surface-hover)] rounded-2xl p-5 border border-[var(--glass-border)] relative overflow-hidden group cursor-pointer spring-hover">
-            <h4 className="font-bold text-[15px] text-[var(--foreground)] mb-1">Upgrade Plan</h4>
-            <p className="text-[13px] text-[var(--muted)] mb-4">Unlock advanced AI Analytics.</p>
-            <button className="w-full py-2.5 bg-[var(--foreground)] text-[var(--background)] text-sm font-bold rounded-xl transition-transform active:scale-95">
-              View Plans
+          <div className="flex items-center justify-between group px-2 py-2">
+            <div className="flex items-center gap-3 overflow-hidden">
+              <div className="w-8 h-8 rounded-full bg-[var(--accent)] flex items-center justify-center text-white font-medium text-sm flex-shrink-0">
+                {dbUser?.name?.charAt(0).toUpperCase() || "U"}
+              </div>
+              <div className="flex flex-col overflow-hidden">
+                <span className="font-medium text-[13px] text-[var(--foreground)] truncate">
+                  {dbUser?.name || "Loading..."}
+                </span>
+                <span className="text-[11px] text-[var(--muted)] capitalize truncate">
+                  {role?.replace('_', ' ') || "User"}
+                </span>
+              </div>
+            </div>
+            <button 
+              onClick={handleLogout}
+              className="w-8 h-8 rounded-full hover:bg-[var(--surface-hover)] text-[var(--muted)] hover:text-[var(--foreground)] flex items-center justify-center transition-colors flex-shrink-0"
+              title="Sign Out"
+            >
+              <LogOut className="w-4 h-4" />
             </button>
           </div>
         </div>

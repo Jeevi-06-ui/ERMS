@@ -1,190 +1,204 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { FileText, Search, Plus, Loader2, Download, Trash2, FileType } from "lucide-react";
-import { auth } from "@/lib/firebase";
-import { AddDocumentModal } from "@/components/dashboard/AddDocumentModal";
+import { Folder, File, Upload, Trash2, Search, FileText, Download, CheckCircle2 } from "lucide-react";
+import { getAuth } from "firebase/auth";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function DocumentsPage() {
-  const { role } = useAuth();
-  const [documents, setDocuments] = useState<any[]>([]);
+  const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [docType, setDocType] = useState("other");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [userRole, setUserRole] = useState("employee"); // mock default
+
+  useEffect(() => {
+    fetchDocuments();
+    // In a real scenario we'd get the actual user role from Context
+  }, []);
 
   const fetchDocuments = async () => {
-    setLoading(true);
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const response = await fetch("http://localhost:5000/api/documents", {
+      const auth = getAuth();
+      const user = auth.currentUser;
+      if (!user) return;
+      const token = await user.getIdToken();
+
+      const res = await fetch("http://localhost:5000/api/documents", {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (response.ok) {
-        const data = await response.json();
+      const data = await res.json();
+      if (res.ok) {
         setDocuments(data);
       }
-    } catch (error) {
-      console.error("Failed to fetch documents", error);
+    } catch (err) {
+      console.error("Failed to fetch docs", err);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchDocuments();
-  }, []);
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedFile) return;
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this document?")) return;
-    
+    setUploading(true);
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const response = await fetch(`http://localhost:5000/api/documents/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
+      const auth = getAuth();
+      const user = auth.currentUser;
+      if (!user) return;
+      const token = await user.getIdToken();
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("type", docType);
+      formData.append("fileName", selectedFile.name);
+      
+      // Usually Admins assign the userId, for this demo we'll self-assign
+      // If we had a user selector, we'd append userId here
+
+      const res = await fetch("http://localhost:5000/api/documents/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
       });
-      if (response.ok) {
-        setDocuments(docs => docs.filter(d => d._id !== id));
+
+      if (res.ok) {
+        setSelectedFile(null);
+        fetchDocuments();
       }
-    } catch (error) {
-      console.error("Failed to delete document", error);
+    } catch (err) {
+      console.error("Upload failed", err);
+    } finally {
+      setUploading(false);
     }
   };
 
-  const handleDownload = (fileUrl: string) => {
-    // In production, you'd want to handle this securely.
-    // For local dev, we can just open the express static URL in a new tab.
-    window.open(`http://localhost:5000${fileUrl}`, "_blank");
-  };
-
-  const filteredDocs = documents.filter(doc => 
-    doc.fileName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (doc.userId?.name || '').toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredDocs = documents.filter((d: any) => 
+    d.fileName.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    d.type.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const canUpload = role === 'super_admin' || role === 'hr';
-
   return (
-    <div className="animate-fade-in-up">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+    <div className="space-y-6 animate-fade-in-up">
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-[var(--foreground)] mb-2">Company Documents</h1>
-          <p className="text-[var(--muted)]">
-            {canUpload ? "Upload and assign secure documents to team members." : "Access your assigned offer letters, certificates, and plans."}
-          </p>
+          <h1 className="text-2xl font-bold text-[var(--foreground)]">Company Documents</h1>
+          <p className="text-[var(--muted)] text-sm">Secure storage for Offer Letters, IDs, and Reports</p>
         </div>
         
-        {canUpload && (
-          <button 
-            onClick={() => setIsModalOpen(true)}
-            className="bg-[var(--accent)] hover:bg-[var(--accent-soft)] text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all shadow-lg shadow-[rgba(74,141,255,0.2)] flex items-center gap-2 shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            Upload Document
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-4 mb-8">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[var(--muted)] absolute left-4 top-1/2 -translate-y-1/2" />
-          <input 
-            type="text" 
-            placeholder={canUpload ? "Search by document name or assigned user..." : "Search your documents..."}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-xl pl-11 pr-4 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] transition-colors"
-          />
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+            <input 
+              type="text" 
+              placeholder="Search documents..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 pr-4 py-2 bg-[var(--surface)] border border-[var(--border)] rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            />
+          </div>
         </div>
       </div>
 
-      <div className="glass-strong border border-[var(--glass-border)] rounded-2xl overflow-hidden shadow-sm">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-[var(--glass-border)] bg-[var(--surface-hover)]/50">
-              <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Document Name</th>
-              <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Type</th>
-              {canUpload && (
-                <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Assigned To</th>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        {/* Upload Panel (Google Drive style side panel) */}
+        <div className="lg:col-span-1 bg-[var(--surface)] p-6 rounded-[0.5rem] border border-[var(--border)] shadow-sm h-fit sticky top-6">
+          <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <Upload className="w-5 h-5 text-[var(--accent)]" /> Upload New
+          </h2>
+          <form onSubmit={handleUpload} className="space-y-4">
+            <div className="border-2 border-dashed border-[var(--border)] rounded-lg p-6 text-center hover:bg-[var(--surface-hover)] transition-colors cursor-pointer relative">
+              <input 
+                type="file" 
+                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+              {selectedFile ? (
+                <div className="flex flex-col items-center gap-2 text-[var(--accent)]">
+                  <CheckCircle2 className="w-8 h-8" />
+                  <span className="text-sm font-medium truncate w-full px-2">{selectedFile.name}</span>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-[var(--muted)]">
+                  <File className="w-8 h-8 opacity-50" />
+                  <span className="text-sm">Click or drag file here</span>
+                </div>
               )}
-              <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Date Uploaded</th>
-              <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--glass-border)]">
-            {loading ? (
-              <tr>
-                <td colSpan={canUpload ? 5 : 4} className="py-20 text-center">
-                  <Loader2 className="w-8 h-8 text-[var(--accent)] animate-spin mx-auto" />
-                </td>
-              </tr>
-            ) : filteredDocs.length === 0 ? (
-              <tr>
-                <td colSpan={canUpload ? 5 : 4} className="py-20 text-center text-[var(--muted)]">
-                  <FileText className="w-12 h-12 mx-auto mb-4 opacity-50 text-[var(--accent)]" />
-                  <p className="text-lg font-medium text-[var(--foreground)]">No documents found</p>
-                  <p className="text-sm mt-1">{canUpload ? "Click 'Upload Document' to share files." : "You have no assigned documents."}</p>
-                </td>
-              </tr>
-            ) : (
-              filteredDocs.map((doc) => (
-                <tr key={doc._id} className="hover:bg-[var(--surface-hover)] transition-colors group">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)]">
-                        <FileType className="w-5 h-5" />
-                      </div>
-                      <span className="font-medium text-[var(--foreground)]">{doc.fileName}</span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--glass-border)] bg-[var(--surface-hover)] text-[var(--muted)] capitalize">
-                      {doc.type.replace('_', ' ')}
-                    </span>
-                  </td>
-                  {canUpload && (
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium text-[var(--foreground)]">{doc.userId?.name || 'Unknown User'}</span>
-                        <span className="text-xs text-[var(--muted)]">{doc.userId?.email}</span>
-                      </div>
-                    </td>
-                  )}
-                  <td className="px-6 py-4 text-sm text-[var(--muted)]">
-                    {new Date(doc.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button 
-                        onClick={() => handleDownload(doc.fileUrl)}
-                        className="p-2 text-[var(--accent)] hover:bg-[var(--accent)]/10 rounded-lg transition-colors flex items-center gap-1 text-sm font-medium"
-                      >
-                        <Download className="w-4 h-4" /> View
-                      </button>
-                      
-                      {canUpload && (
-                        <button 
-                          onClick={() => handleDelete(doc._id)}
-                          className="p-2 text-[var(--destructive)] hover:bg-[var(--destructive)]/10 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+            </div>
+            
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-[var(--muted)]">Document Type</label>
+              <select 
+                value={docType}
+                onChange={(e) => setDocType(e.target.value)}
+                className="w-full p-2 bg-[var(--background)] border border-[var(--border)] rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+              >
+                <option value="offer_letter">Offer Letter</option>
+                <option value="certificate">Certificate</option>
+                <option value="resume">Resume</option>
+                <option value="report">Report</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
 
-      <AddDocumentModal 
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={fetchDocuments}
-      />
+            <button 
+              type="submit" 
+              disabled={!selectedFile || uploading}
+              className="w-full bg-[var(--accent)] text-white py-2 rounded text-sm font-medium hover:bg-[var(--accent-soft)] transition-colors disabled:opacity-50"
+            >
+              {uploading ? "Uploading..." : "Upload Document"}
+            </button>
+          </form>
+        </div>
+
+        {/* Documents Grid */}
+        <div className="lg:col-span-3">
+          {loading ? (
+            <div className="text-center text-[var(--muted)] py-12">Loading documents...</div>
+          ) : filteredDocs.length === 0 ? (
+            <div className="bg-[var(--surface)] p-12 rounded-[0.5rem] border border-[var(--border)] text-center">
+              <Folder className="w-12 h-12 text-[var(--muted)] mx-auto mb-3 opacity-20" />
+              <h3 className="text-lg font-medium text-[var(--foreground)]">No documents found</h3>
+              <p className="text-[var(--muted)] text-sm mt-1">Upload a document to see it here.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <AnimatePresence>
+                {filteredDocs.map((doc: any, i: number) => (
+                  <motion.div 
+                    key={doc._id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="bg-[var(--surface)] border border-[var(--border)] rounded-[0.5rem] p-4 hover:shadow-md transition-shadow group"
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="w-10 h-10 rounded bg-[var(--accent-2-soft)] flex items-center justify-center">
+                        <FileText className="w-5 h-5 text-[var(--accent)]" />
+                      </div>
+                      <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 hover:bg-[var(--surface-hover)] rounded text-[var(--muted)] hover:text-[var(--accent)]">
+                          <Download className="w-4 h-4" />
+                        </a>
+                      </div>
+                    </div>
+                    <h3 className="font-medium text-[var(--foreground)] text-sm truncate" title={doc.fileName}>{doc.fileName}</h3>
+                    <div className="flex items-center justify-between mt-4 text-xs text-[var(--muted)]">
+                      <span className="capitalize bg-[var(--surface-hover)] px-2 py-0.5 rounded">{doc.type.replace('_', ' ')}</span>
+                      <span>{new Date(doc.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -5,70 +5,73 @@
 
 @layer base {
   :root {
-    /* iOS 26 / One UI 9 Light Theme */
-    --background: #f2f2f7; /* Apple system grey 6 */
-    --foreground: #000000;
+    /* Google Material 3 Light Theme */
+    --background: #f8f9fa; /* Google Drive Background */
+    --foreground: #202124; /* Google Text Primary */
     
     --surface: #ffffff;
     --surface-strong: #ffffff;
-    --surface-hover: #e5e5ea; /* Apple system grey 5 */
+    --surface-hover: #f1f3f4; /* Google Hover Grey */
     
-    --accent: #007aff; /* Apple Blue */
-    --accent-soft: #5ac8fa; /* Apple Light Blue */
-    --accent-2: #5856d6; /* Apple Indigo */
+    --accent: #1a73e8; /* Google Blue */
+    --accent-soft: #4285f4; 
+    --accent-2: #34a853; /* Google Green */
     
-    --muted: #8e8e93; /* Apple System Grey */
-    --border: rgba(0, 0, 0, 0.08);
+    --muted: #5f6368; /* Google Text Secondary */
+    --border: #dadce0; /* Google Standard Border */
     
-    --glass-bg: rgba(255, 255, 255, 0.65);
-    --glass-border: rgba(255, 255, 255, 0.5);
-    --glass-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+    /* Removing Glassmorphism in favor of solid material */
+    --glass-bg: #ffffff;
+    --glass-border: #dadce0;
+    --glass-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15); /* Google Elevation 1 */
 
-    --ring: rgba(0, 122, 255, 0.5);
-    --primary: #007aff;
+    --ring: rgba(26, 115, 232, 0.5);
+    --primary: #1a73e8;
     --primary-foreground: #ffffff;
-    --secondary: #f2f2f7;
-    --secondary-foreground: #000000;
-    --accent-2-soft: #e5e5ea;
-    --destructive: #ff3b30;
+    --secondary: #f8f9fa;
+    --secondary-foreground: #202124;
+    --accent-2-soft: #e8f0fe; /* Google Light Blue background */
+    --destructive: #ea4335; /* Google Red */
     --destructive-foreground: #ffffff;
     --card: #ffffff;
-    --card-foreground: #000000;
+    --card-foreground: #202124;
     --popover: #ffffff;
-    --popover-foreground: #000000;
+    --popover-foreground: #202124;
     
-    --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.04);
-    --shadow-elevated: 0 20px 60px rgba(0, 0, 0, 0.08);
-    --glow-blue: 0 0 40px rgba(0, 122, 255, 0.2);
-    --glow-lavender: 0 0 40px rgba(88, 86, 214, 0.2);
+    --shadow-soft: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15); /* Google Elevation 1 */
+    --shadow-elevated: 0 4px 6px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15); /* Google Elevation 2 */
+    
+    /* Remove colorful glows for strict corporate look */
+    --glow-blue: none;
+    --glow-lavender: none;
 
-    --radius: 1.5rem; /* Massive Squircle Radius */
+    --radius: 0.5rem; /* Standard Google Radius (8px) */
   }
 
   .dark {
-    /* iOS 26 / One UI 9 Dark Theme */
-    --background: #000000; /* Pure OLED Black */
-    --foreground: #ffffff;
+    /* Google Material 3 Dark Theme */
+    --background: #202124; /* Google Dark Background */
+    --foreground: #e8eaed; /* Google Dark Text Primary */
     
-    --surface: #1c1c1e; /* Apple dark elevated surface */
-    --surface-strong: #2c2c2e;
-    --surface-hover: #3a3a3c;
+    --surface: #292a2d; /* Google Dark Surface */
+    --surface-strong: #303134; 
+    --surface-hover: #3c4043;
     
-    --accent: #0a84ff; /* Apple Dark Blue */
-    --accent-soft: #64d2ff;
-    --accent-2: #5e5ce6;
+    --accent: #8ab4f8; /* Google Dark Blue */
+    --accent-soft: #aecbfa;
+    --accent-2: #81c995; /* Google Dark Green */
     
-    --muted: #98989d;
-    --border: rgba(255, 255, 255, 0.08);
+    --muted: #9aa0a6; /* Google Dark Text Secondary */
+    --border: #5f6368; /* Google Dark Border */
     
-    --glass-bg: rgba(28, 28, 30, 0.65);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    --glass-bg: #292a2d;
+    --glass-border: #5f6368;
+    --glass-shadow: 0 1px 2px 0 rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15);
 
-    --card: #1c1c1e;
-    --card-foreground: #ffffff;
-    --popover: #1c1c1e;
-    --popover-foreground: #ffffff;
+    --card: #292a2d;
+    --card-foreground: #e8eaed;
+    --popover: #292a2d;
+    --popover-foreground: #e8eaed;
   }
 }
 
@@ -129,57 +132,33 @@
   font-family: "Plus Jakarta Sans", sans-serif;
 }
 
-/* Glassmorphism system */
+/* Flat Material System (Replacing Glassmorphism) */
 .glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(30px) saturate(150%);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
 }
 
 .glass-strong {
   background: var(--surface);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
 }
 
 .glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
 }
 
-/* Premium card glow elements */
+/* Premium card glow elements -> Replaced with Material Elevation */
 .card-glow {
-  position: relative;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.card-glow::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(74, 141, 255, 0.45), rgba(200, 183, 255, 0.45));
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0.3;
-  transition: opacity 0.4s ease;
-}
-
-.card-glow:hover::before {
-  opacity: 1;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .card-glow:hover {
-  box-shadow: 0 25px 70px rgba(74, 141, 255, 0.16), 0 0 30px rgba(74, 141, 255, 0.08);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-2px);
 }
 
 /* Glass Sheen transition effect */
@@ -235,19 +214,18 @@
 
 .animate-fade-in-up {
   opacity: 0;
-  animation: fadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; /* Spring animation */
+  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; /* Material easing */
 }
 
-/* Base button and card hover spring effects */
+/* Base button and card hover effects (Material) */
 .spring-hover {
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, filter 0.4s ease;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .spring-hover:hover {
-  transform: scale(0.97);
-  filter: brightness(1.05);
+  box-shadow: var(--shadow-soft);
 }
 .spring-hover:active {
-  transform: scale(0.94);
+  transform: scale(0.98);
 }
 
 .delay-100 { animation-delay: 100ms; }
