@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { UserPlus, Search, MoreVertical, Loader2 } from "lucide-react";
 import { AddUserModal } from "@/components/dashboard/AddUserModal";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 interface UserData {
   _id: string;
@@ -22,7 +23,7 @@ export default function UsersPage() {
   const handleEditRole = async (userId: string, newRole: string) => {
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch(`http://localhost:5000/api/users/${userId}/role`, {
+      const response = await fetch(`${API_BASE_URL}/api/users/${userId}/role`, {
         method: 'PATCH',
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -51,7 +52,7 @@ export default function UsersPage() {
     
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch(`http://localhost:5000/api/users/${userId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/users/${userId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -70,7 +71,7 @@ export default function UsersPage() {
   const fetchUsers = async () => {
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch("http://localhost:5000/api/users", {
+      const response = await fetch(`${API_BASE_URL}/api/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {

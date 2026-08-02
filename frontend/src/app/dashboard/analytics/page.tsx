@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 import { Loader2, Download, PieChart as PieChartIcon, BarChart3, Users, CalendarCheck } from "lucide-react";
 import {
   BarChart,
@@ -36,7 +37,7 @@ export default function AnalyticsPage() {
     const fetchAnalytics = async () => {
       try {
         const token = await auth.currentUser?.getIdToken();
-        const response = await fetch("http://localhost:5000/api/analytics", {
+        const response = await fetch(`${API_BASE_URL}/api/analytics`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.ok) {

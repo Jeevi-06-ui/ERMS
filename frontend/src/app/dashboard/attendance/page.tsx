@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { CalendarClock, Search, Loader2, Calendar as CalendarIcon, CheckCircle2, XCircle } from "lucide-react";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 export default function AttendancePage() {
   const [logs, setLogs] = useState<any[]>([]);
@@ -22,12 +23,12 @@ export default function AttendancePage() {
     try {
       const token = await auth.currentUser?.getIdToken();
       
-      const usersRes = await fetch(`http://localhost:5000/api/users?role=${selectedRole}`, {
+      const usersRes = await fetch(`${API_BASE_URL}/api/users?role=${selectedRole}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const usersData = await usersRes.json();
       
-      const logsRes = await fetch(`http://localhost:5000/api/attendance?date=${selectedDate}&role=${selectedRole}`, {
+      const logsRes = await fetch(`${API_BASE_URL}/api/attendance?date=${selectedDate}&role=${selectedRole}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const logsData = await logsRes.json();

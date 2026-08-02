@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Calendar, Loader2, Plus, Check, X, Clock } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { AddLeaveModal } from "@/components/dashboard/AddLeaveModal";
+import { API_BASE_URL } from "@/lib/config";
 
 interface LeaveData {
   _id: string;
@@ -34,7 +35,7 @@ export default function LeavesPage() {
     setLoading(true);
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch("http://localhost:5000/api/leaves", {
+      const response = await fetch(`${API_BASE_URL}/api/leaves`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -56,7 +57,7 @@ export default function LeavesPage() {
     setProcessingId(id);
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch(`http://localhost:5000/api/leaves/${id}/status`, {
+      const response = await fetch(`${API_BASE_URL}/api/leaves/${id}/status`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

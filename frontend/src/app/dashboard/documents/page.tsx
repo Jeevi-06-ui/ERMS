@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Folder, File, Upload, Trash2, Search, FileText, Download, CheckCircle2 } from "lucide-react";
 import { getAuth } from "firebase/auth";
 import { motion, AnimatePresence } from "framer-motion";
+import { API_BASE_URL } from "@/lib/config";
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState([]);
@@ -29,7 +30,7 @@ export default function DocumentsPage() {
       if (!user) return;
       const token = await user.getIdToken();
 
-      const res = await fetch("http://localhost:5000/api/documents", {
+      const res = await fetch(`${API_BASE_URL}/api/documents`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -38,7 +39,7 @@ export default function DocumentsPage() {
       }
       
       // Also fetch users for the assignment dropdown
-      const usersRes = await fetch("http://localhost:5000/api/users", {
+      const usersRes = await fetch(`${API_BASE_URL}/api/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (usersRes.ok) {
@@ -71,7 +72,7 @@ export default function DocumentsPage() {
         formData.append("userId", assigneeId);
       }
 
-      const res = await fetch("http://localhost:5000/api/documents/upload", {
+      const res = await fetch(`${API_BASE_URL}/api/documents/upload`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData

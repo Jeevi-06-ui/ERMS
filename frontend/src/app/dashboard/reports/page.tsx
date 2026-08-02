@@ -5,6 +5,7 @@ import { ClipboardList, CheckCircle2, Star, Clock } from "lucide-react";
 import { getAuth } from "firebase/auth";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { API_BASE_URL } from "@/lib/config";
 
 export default function ReportsPage() {
   const { role } = useAuth();
@@ -29,7 +30,7 @@ export default function ReportsPage() {
       if (!user) return;
       const token = await user.getIdToken();
 
-      const res = await fetch("http://localhost:5000/api/reports", {
+      const res = await fetch(`${API_BASE_URL}/api/reports`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -52,7 +53,7 @@ export default function ReportsPage() {
       if (!user) return;
       const token = await user.getIdToken();
 
-      const res = await fetch("http://localhost:5000/api/reports", {
+      const res = await fetch(`${API_BASE_URL}/api/reports`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -87,7 +88,7 @@ export default function ReportsPage() {
       if (!user) return;
       const token = await user.getIdToken();
 
-      const res = await fetch(`http://localhost:5000/api/reports/${id}/review`, {
+      const res = await fetch(`${API_BASE_URL}/api/reports/${id}/review`, {
         method: "PATCH",
         headers: { 
           "Content-Type": "application/json",

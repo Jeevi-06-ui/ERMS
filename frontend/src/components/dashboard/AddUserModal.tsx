@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 interface AddUserModalProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ export function AddUserModal({ isOpen, onClose, onSuccess }: AddUserModalProps) 
     try {
       const token = await auth.currentUser?.getIdToken();
       
-      const response = await fetch("http://localhost:5000/api/users", {
+      const response = await fetch(`${API_BASE_URL}/api/users`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

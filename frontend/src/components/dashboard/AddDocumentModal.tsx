@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { X, Loader2, UploadCloud, FileType } from "lucide-react";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 interface AddDocumentModalProps {
   isOpen: boolean;
@@ -39,7 +40,7 @@ export function AddDocumentModal({ isOpen, onClose, onSuccess }: AddDocumentModa
     setLoadingUsers(true);
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch("http://localhost:5000/api/users", {
+      const response = await fetch(`${API_BASE_URL}/api/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -83,7 +84,7 @@ export function AddDocumentModal({ isOpen, onClose, onSuccess }: AddDocumentModa
       formData.append("type", type);
       formData.append("fileName", fileName);
 
-      const response = await fetch("http://localhost:5000/api/documents/upload", {
+      const response = await fetch(`${API_BASE_URL}/api/documents/upload`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

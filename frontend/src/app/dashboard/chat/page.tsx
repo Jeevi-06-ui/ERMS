@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { auth } from "@/lib/firebase";
 import { Send, Loader2, MessageSquare } from "lucide-react";
 import { io, Socket } from "socket.io-client";
+import { API_BASE_URL } from "@/lib/config";
 
 interface Message {
   _id: string;
@@ -38,7 +39,7 @@ export default function ChatPage() {
     fetchMessages();
 
     // Connect to WebSocket
-    const newSocket = io("http://localhost:5000");
+    const newSocket = io(API_BASE_URL);
     setSocket(newSocket);
 
     newSocket.on("connect", () => {
@@ -66,7 +67,7 @@ export default function ChatPage() {
     try {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
-      const response = await fetch("http://localhost:5000/api/messages", {
+      const response = await fetch(`${API_BASE_URL}/api/messages`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {

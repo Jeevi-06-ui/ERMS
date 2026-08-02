@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Loader2, Calendar } from "lucide-react";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 interface AddLeaveModalProps {
   isOpen: boolean;
@@ -36,7 +37,7 @@ export function AddLeaveModal({ isOpen, onClose, onSuccess }: AddLeaveModalProps
 
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch("http://localhost:5000/api/leaves", {
+      const response = await fetch(`${API_BASE_URL}/api/leaves`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

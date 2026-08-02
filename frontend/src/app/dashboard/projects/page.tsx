@@ -5,6 +5,7 @@ import { Briefcase, Search, MoreVertical, Loader2, Calendar, User as UserIcon, C
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { AddProjectModal } from "@/components/dashboard/AddProjectModal";
+import { API_BASE_URL } from "@/lib/config";
 import Link from "next/link";
 
 interface ProjectData {
@@ -39,7 +40,7 @@ export default function ProjectsPage() {
   const fetchProjects = async () => {
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch("http://localhost:5000/api/projects", {
+      const response = await fetch(`${API_BASE_URL}/api/projects`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -61,7 +62,7 @@ export default function ProjectsPage() {
     setCompletingId(projectId);
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch(`http://localhost:5000/api/projects/${projectId}/complete`, {
+      const response = await fetch(`${API_BASE_URL}/api/projects/${projectId}/complete`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` }
       });

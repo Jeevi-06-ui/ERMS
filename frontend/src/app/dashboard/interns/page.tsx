@@ -5,6 +5,7 @@ import { GraduationCap, Search, MoreVertical, Loader2, Mail, Star } from "lucide
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { AddReviewModal } from "@/components/dashboard/AddReviewModal";
+import { API_BASE_URL } from "@/lib/config";
 
 interface InternData {
   _id: string;
@@ -25,7 +26,7 @@ export default function InternsPage() {
   const fetchInterns = async () => {
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch("http://localhost:5000/api/users?role=intern", {
+      const response = await fetch(`${API_BASE_URL}/api/users?role=intern`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {

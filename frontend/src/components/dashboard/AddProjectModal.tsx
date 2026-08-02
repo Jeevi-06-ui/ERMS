@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 interface AddProjectModalProps {
   isOpen: boolean;
@@ -31,10 +32,10 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: AddProjectModalP
     try {
       const token = await auth.currentUser?.getIdToken();
       // Fetch interns and employees
-      const resInterns = await fetch("http://localhost:5000/api/users?role=intern", {
+      const resInterns = await fetch(`${API_BASE_URL}/api/users?role=intern`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const resEmp = await fetch("http://localhost:5000/api/users?role=employee", {
+      const resEmp = await fetch(`${API_BASE_URL}/api/users?role=employee`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
@@ -58,7 +59,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess }: AddProjectModalP
     try {
       const token = await auth.currentUser?.getIdToken();
       
-      const response = await fetch("http://localhost:5000/api/projects", {
+      const response = await fetch(`${API_BASE_URL}/api/projects`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

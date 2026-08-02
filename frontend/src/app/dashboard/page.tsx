@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { auth } from "@/lib/firebase";
 import { AddProjectModal } from "@/components/dashboard/AddProjectModal";
+import { API_BASE_URL } from "@/lib/config";
 import { 
   Users, 
   Briefcase, 
@@ -38,7 +39,7 @@ export default function DashboardOverview() {
     try {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
-      const response = await fetch("http://localhost:5000/api/leaderboard", {
+      const response = await fetch(`${API_BASE_URL}/api/leaderboard`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -53,7 +54,7 @@ export default function DashboardOverview() {
     try {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
-      const response = await fetch("http://localhost:5000/api/dashboard/stats", {
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/stats`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -72,7 +73,7 @@ export default function DashboardOverview() {
     try {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
-      const response = await fetch("http://localhost:5000/api/attendance", {
+      const response = await fetch(`${API_BASE_URL}/api/attendance`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -131,7 +132,7 @@ export default function DashboardOverview() {
       setMarkingAttendance(true);
       try {
         const token = await auth.currentUser?.getIdToken();
-        const response = await fetch("http://localhost:5000/api/attendance/mark", {
+        const response = await fetch(`${API_BASE_URL}/api/attendance/mark`, {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` }
         });

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 import { ArrowLeft, Loader2, Plus, GripVertical } from "lucide-react";
 import Link from "next/link";
 import { DndContext, useDraggable, useDroppable, DragEndEvent, pointerWithin } from "@dnd-kit/core";
@@ -108,13 +109,13 @@ export default function ProjectBoardPage() {
       const token = await auth.currentUser?.getIdToken();
       
       // Fetch Project Details (We'll use a hack to get it from the projects list for now, or you can build a specific GET /api/projects/:id)
-      const projRes = await fetch("http://localhost:5000/api/projects", { headers: { Authorization: `Bearer ${token}` } });
+      const projRes = await fetch(`${API_BASE_URL}/api/projects`, { headers: { Authorization: `Bearer ${token}` } });
       const projs = await projRes.json();
       const p = projs.find((p: any) => p._id === projectId);
       if (p) setProject(p);
 
       // Fetch Subtasks
-      const taskRes = await fetch(`http://localhost:5000/api/projects/${projectId}/subtasks`, { headers: { Authorization: `Bearer ${token}` } });
+      const taskRes = await fetch(`${API_BASE_URL}/api/projects/${projectId}/subtasks`, { headers: { Authorization: `Bearer ${token}` } });
       if (taskRes.ok) {
         setTasks(await taskRes.json());
       }
@@ -144,7 +145,7 @@ export default function ProjectBoardPage() {
       // Persist to DB
       try {
         const token = await auth.currentUser?.getIdToken();
-        await fetch(`http://localhost:5000/api/subtasks/${taskId}/status`, {
+        await fetch(`${API_BASE_URL}/api/subtasks/${taskId}/status`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -166,7 +167,7 @@ export default function ProjectBoardPage() {
 
     try {
       const token = await auth.currentUser?.getIdToken();
-      const res = await fetch(`http://localhost:5000/api/projects/${projectId}/subtasks`, {
+      const res = await fetch(`${API_BASE_URL}/api/projects/${projectId}/subtasks`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

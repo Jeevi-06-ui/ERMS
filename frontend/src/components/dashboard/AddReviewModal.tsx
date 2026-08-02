@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Loader2, Star } from "lucide-react";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 interface AddReviewModalProps {
   isOpen: boolean;
@@ -27,7 +28,7 @@ export function AddReviewModal({ isOpen, onClose, userId, userName, onSuccess }:
 
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch(`http://localhost:5000/api/users/${userId}/review`, {
+      const response = await fetch(`${API_BASE_URL}/api/users/${userId}/review`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

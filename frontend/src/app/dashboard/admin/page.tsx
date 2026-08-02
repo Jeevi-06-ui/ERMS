@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { ShieldCheck, Users, Briefcase, CalendarClock, Activity, ArrowRight, UserPlus, FolderPlus } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
+import { API_BASE_URL } from "@/lib/config";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -21,7 +22,7 @@ export default function AdminDashboard() {
         const token = await auth.currentUser?.getIdToken();
         if (!token) return;
 
-        const statsRes = await fetch("http://localhost:5000/api/dashboard/stats", {
+        const statsRes = await fetch(`${API_BASE_URL}/api/dashboard/stats`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (statsRes.ok) {
@@ -33,7 +34,7 @@ export default function AdminDashboard() {
           }));
         }
 
-        const usersRes = await fetch("http://localhost:5000/api/users", {
+        const usersRes = await fetch(`${API_BASE_URL}/api/users`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (usersRes.ok) {
@@ -41,7 +42,7 @@ export default function AdminDashboard() {
           setRecentUsers(usersData.slice(0, 5));
         }
 
-        const leavesRes = await fetch("http://localhost:5000/api/leaves", {
+        const leavesRes = await fetch(`${API_BASE_URL}/api/leaves`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (leavesRes.ok) {
