@@ -512,13 +512,14 @@ app.post('/api/documents/upload', verifyToken, (req, res, next) => {
       return res.status(403).json({ message: 'Unauthorized.' });
     }
 
-    let { userId, type, fileName } = req.body;
-    
-    // If caller is NOT admin/hr, they can only upload for themselves
+    // Strict Role Check: Only Super Admin and HR can upload documents
     if (caller.role !== 'super_admin' && caller.role !== 'hr') {
-      userId = caller._id.toString();
-    } else if (!userId) {
-      userId = caller._id.toString(); // Default to self for admin/hr if not provided
+      return res.status(403).json({ message: 'Unauthorized: Only Administrators and HR can upload documents.' });
+    }
+
+    let { userId, type, fileName } = req.body;
+    if (!userId) {
+      userId = caller._id.toString(); // Default to self if target user is not specified
     }
 
     if (!req.file || !type || !fileName) {
