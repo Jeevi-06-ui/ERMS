@@ -17,6 +17,34 @@ export default function UsersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [users, setUsers] = useState<UserData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingRoleUserId, setEditingRoleUserId] = useState<string | null>(null);
+
+  const handleEditRole = async (userId: string, newRole: string) => {
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      const response = await fetch(`http://localhost:5000/api/users/${userId}/role`, {
+        method: 'PATCH',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ role: newRole })
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setUsers(users.map(u => u._id === userId ? { ...u, role: data.user.role } : u));
+        setEditingRoleUserId(null);
+      } else {
+        const errData = await response.json();
+        alert(errData.message || "Failed to update role");
+        setEditingRoleUserId(null);
+      }
+    } catch (error) {
+      console.error("Failed to update role", error);
+      alert("Failed to update role");
+      setEditingRoleUserId(null);
+    }
+  };
 
   const handleDeleteUser = async (userId: string) => {
     if (!confirm("Are you sure you want to delete this user? This cannot be undone.")) return;
@@ -134,9 +162,25 @@ export default function UsersPage() {
                     </td>
                     <td className="px-6 py-4 text-[var(--muted)]">{user.email}</td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                        {user.role}
-                      </span>
+                      {editingRoleUserId === user._id ? (
+                        <select 
+                          className="bg-[var(--surface-hover)] border border-[var(--border)] rounded text-xs p-1 text-[var(--foreground)] outline-none"
+                          defaultValue={user.role}
+                          onChange={(e) => handleEditRole(user._id, e.target.value)}
+                          onBlur={() => setEditingRoleUserId(null)}
+                          autoFocus
+                        >
+                          <option value="super_admin">Super Admin</option>
+                          <option value="hr">HR</option>
+                          <option value="mentor">Mentor</option>
+                          <option value="employee">Employee</option>
+                          <option value="intern">Intern</option>
+                        </select>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-full text-xs font-medium uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                          {user.role}
+                        </span>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20`}>
@@ -150,7 +194,12 @@ export default function UsersPage() {
                         </button>
                         {/* Hover Actions Menu */}
                         <div className="absolute right-10 top-1/2 -translate-y-1/2 opacity-0 invisible group-hover/action:opacity-100 group-hover/action:visible transition-all bg-[var(--surface)] border border-[var(--glass-border)] rounded-xl shadow-xl flex flex-col z-10 py-1">
-                          <button className="px-4 py-2 text-sm text-left hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap">Edit Role</button>
+                          <button 
+                            onClick={() => setEditingRoleUserId(user._id)}
+                            className="px-4 py-2 text-sm text-left hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
+                          >
+                            Edit Role
+                          </button>
                           <button 
                             onClick={() => handleDeleteUser(user._id)}
                             className="px-4 py-2 text-sm text-left hover:bg-red-500/10 text-red-400 transition-colors whitespace-nowrap"

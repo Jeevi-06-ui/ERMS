@@ -7,7 +7,7 @@ import { Building2, Mail } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 
@@ -17,6 +17,30 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+
+  const handleResetPassword = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!email) {
+      setError("Please enter your email address first to reset your password.");
+      return;
+    }
+    
+    setLoading(true);
+    setError("");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setResetSent(true);
+    } catch (err: any) {
+      if (err.code === 'auth/user-not-found') {
+        setError("No account found with this email.");
+      } else {
+        setError("Failed to send password reset email.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,6 +102,12 @@ export default function LoginPage() {
             </div>
           )}
 
+          {resetSent && (
+            <div className="mb-4 p-3 rounded-lg bg-green-500/10 border border-green-500/50 text-green-400 text-sm text-center">
+              Password reset link sent to your email.
+            </div>
+          )}
+
           <form className="space-y-6" onSubmit={handleLogin}>
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-[var(--muted)]">
@@ -131,9 +161,13 @@ export default function LoginPage() {
               </div>
 
               <div className="text-sm">
-                <a href="#" className="font-medium text-[var(--accent)] hover:text-[var(--accent-soft)] transition-colors">
+                <button 
+                  type="button"
+                  onClick={handleResetPassword}
+                  className="font-medium text-[var(--accent)] hover:text-[var(--accent-soft)] transition-colors bg-transparent border-none cursor-pointer p-0"
+                >
                   Forgot your password?
-                </a>
+                </button>
               </div>
             </div>
 

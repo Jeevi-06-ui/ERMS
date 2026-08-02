@@ -7,12 +7,15 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [docType, setDocType] = useState("other");
+  const [assigneeId, setAssigneeId] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [userRole, setUserRole] = useState("employee"); // mock default
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     fetchDocuments();
@@ -32,6 +35,15 @@ export default function DocumentsPage() {
       const data = await res.json();
       if (res.ok) {
         setDocuments(data);
+      }
+      
+      // Also fetch users for the assignment dropdown
+      const usersRes = await fetch("http://localhost:5000/api/users", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (usersRes.ok) {
+        const usersData = await usersRes.json();
+        setUsers(usersData);
       }
     } catch (err) {
       console.error("Failed to fetch docs", err);
@@ -55,9 +67,9 @@ export default function DocumentsPage() {
       formData.append("file", selectedFile);
       formData.append("type", docType);
       formData.append("fileName", selectedFile.name);
-      
-      // Usually Admins assign the userId, for this demo we'll self-assign
-      // If we had a user selector, we'd append userId here
+      if (assigneeId) {
+        formData.append("userId", assigneeId);
+      }
 
       const res = await fetch("http://localhost:5000/api/documents/upload", {
         method: "POST",
@@ -111,21 +123,36 @@ export default function DocumentsPage() {
             <Upload className="w-5 h-5 text-[var(--accent)]" /> Upload New
           </h2>
           <form onSubmit={handleUpload} className="space-y-4">
-            <div className="border-2 border-dashed border-[var(--border)] rounded-lg p-6 text-center hover:bg-[var(--surface-hover)] transition-colors cursor-pointer relative">
+            
+            {/* Interactive Drag & Drop Zone */}
+            <div 
+              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                  setSelectedFile(e.dataTransfer.files[0]);
+                }
+              }}
+              className={`border-2 border-dashed rounded-lg p-6 text-center transition-all cursor-pointer relative ${
+                isDragging ? 'border-[var(--accent)] bg-[var(--accent-soft)] scale-[1.02]' : 'border-[var(--border)] hover:bg-[var(--surface-hover)] hover:border-[var(--accent)]'
+              }`}
+            >
               <input 
                 type="file" 
                 onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
               {selectedFile ? (
-                <div className="flex flex-col items-center gap-2 text-[var(--accent)]">
+                <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="flex flex-col items-center gap-2 text-[var(--accent)]">
                   <CheckCircle2 className="w-8 h-8" />
                   <span className="text-sm font-medium truncate w-full px-2">{selectedFile.name}</span>
-                </div>
+                </motion.div>
               ) : (
-                <div className="flex flex-col items-center gap-2 text-[var(--muted)]">
-                  <File className="w-8 h-8 opacity-50" />
-                  <span className="text-sm">Click or drag file here</span>
+                <div className="flex flex-col items-center gap-2 text-[var(--muted)] pointer-events-none">
+                  <File className={`w-8 h-8 transition-transform duration-300 ${isDragging ? 'scale-110 text-[var(--accent)]' : 'opacity-50'}`} />
+                  <span className="text-sm">{isDragging ? 'Drop file here!' : 'Click or drag file here'}</span>
                 </div>
               )}
             </div>
@@ -142,6 +169,20 @@ export default function DocumentsPage() {
                 <option value="resume">Resume</option>
                 <option value="report">Report</option>
                 <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-[var(--muted)]">Assign To (Optional)</label>
+              <select 
+                value={assigneeId}
+                onChange={(e) => setAssigneeId(e.target.value)}
+                className="w-full p-2 bg-[var(--background)] border border-[var(--border)] rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+              >
+                <option value="">Self (Me)</option>
+                {users.map(u => (
+                  <option key={u._id} value={u._id}>{u.name} ({u.role.replace('_', ' ')})</option>
+                ))}
               </select>
             </div>
 
@@ -190,7 +231,10 @@ export default function DocumentsPage() {
                     <h3 className="font-medium text-[var(--foreground)] text-sm truncate" title={doc.fileName}>{doc.fileName}</h3>
                     <div className="flex items-center justify-between mt-4 text-xs text-[var(--muted)]">
                       <span className="capitalize bg-[var(--surface-hover)] px-2 py-0.5 rounded">{doc.type.replace('_', ' ')}</span>
-                      <span>{new Date(doc.createdAt).toLocaleDateString()}</span>
+                      <div className="text-right">
+                        {doc.userId?.name && <div className="font-medium text-[var(--foreground)]">{doc.userId.name}</div>}
+                        <span>{new Date(doc.createdAt).toLocaleDateString()}</span>
+                      </div>
                     </div>
                   </motion.div>
                 ))}

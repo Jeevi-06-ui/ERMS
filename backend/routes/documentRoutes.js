@@ -58,10 +58,18 @@ router.get('/user/:userId', verifyToken, async (req, res) => {
     }
 });
 
-// Get all documents (Admin/HR)
+// Get all documents (Filtered by Role)
 router.get('/', verifyToken, async (req, res) => {
     try {
-        const docs = await Document.find().populate('userId', 'name email').populate('uploadedBy', 'name');
+        const caller = await User.findOne({ firebaseUid: req.user.uid });
+        if (!caller) return res.status(403).json({ message: 'Unauthorized' });
+
+        let filter = {};
+        if (caller.role !== 'super_admin' && caller.role !== 'hr') {
+            filter.userId = caller._id;
+        }
+
+        const docs = await Document.find(filter).populate('userId', 'name email').populate('uploadedBy', 'name');
         res.status(200).json(docs);
     } catch (err) {
         res.status(500).json({ message: "Error fetching documents" });

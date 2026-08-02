@@ -17,7 +17,6 @@ const Project = require('./models/Project');
 const Subtask = require('./models/Subtask');
 const Attendance = require('./models/Attendance');
 const Document = require('./models/Document');
-const documentRoutes = require('./routes/documentRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const Leave = require('./models/Leave');
 const Message = require('./models/Message');
@@ -42,7 +41,6 @@ app.use(cors());
 app.use(express.json());
 
 // API Module Routes
-app.use('/api/documents', documentRoutes);
 app.use('/api/reports', reportRoutes);
 
 // Serve uploaded files statically
@@ -82,6 +80,7 @@ app.get('/api/auth/me', verifyToken, async (req, res) => {
   try {
     // Find user in MongoDB by their Firebase UID
     let user = await User.findOne({ firebaseUid: req.user.uid });
+    console.log('[DEBUG] /api/auth/me called. UID:', req.user.uid, 'Found user:', !!user);
 
     // Auto-create the very first user as Super Admin if the database is completely empty
     if (!user) {
@@ -158,8 +157,8 @@ app.post('/api/users', verifyToken, async (req, res) => {
     } catch (fbError) {
       console.error('Firebase Admin Error:', fbError);
       return res.status(400).json({ 
-        message: 'Failed to create Firebase Auth user. Have you added your Firebase Admin PRIVATE_KEY to the backend .env file?',
-        details: fbError.message
+        message: fbError.message || 'Failed to create Firebase Auth user.',
+        details: fbError.code
       });
     }
 
@@ -222,6 +221,37 @@ app.delete('/api/users/:id', verifyToken, async (req, res) => {
   } catch (error) {
     console.error('Error deleting user:', error);
     res.status(500).json({ message: 'Server error deleting user' });
+  }
+});
+
+// Update a user's role (Admin only)
+app.patch('/api/users/:id/role', verifyToken, async (req, res) => {
+  try {
+    const caller = await User.findOne({ firebaseUid: req.user.uid });
+    if (!caller || caller.role !== 'super_admin') {
+      return res.status(403).json({ message: 'Only Super Admin can edit roles' });
+    }
+
+    const { role } = req.body;
+    if (!role) return res.status(400).json({ message: 'Role is required' });
+
+    const targetUser = await User.findById(req.params.id);
+    if (!targetUser) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Prevent demoting yourself
+    if (caller._id.toString() === targetUser._id.toString() && role !== 'super_admin') {
+      return res.status(400).json({ message: 'You cannot demote yourself from super_admin' });
+    }
+
+    targetUser.role = role;
+    await targetUser.save();
+
+    res.json({ message: 'Role updated successfully', user: targetUser });
+  } catch (error) {
+    console.error('Error updating user role:', error);
+    res.status(500).json({ message: 'Server error updating user role' });
   }
 });
 
@@ -466,19 +496,32 @@ app.get('/api/attendance', verifyToken, async (req, res) => {
   }
 });
 
-// --- DOCUMENT ROUTES ---
-
 // Upload a document
-app.post('/api/documents/upload', verifyToken, upload.single('file'), async (req, res) => {
+app.post('/api/documents/upload', verifyToken, (req, res, next) => {
+  upload.single('file')(req, res, function (err) {
+    if (err) {
+      console.error('Multer error:', err);
+      return res.status(400).json({ message: 'File upload error', details: err.message });
+    }
+    next();
+  });
+}, async (req, res) => {
   try {
     const caller = await User.findOne({ firebaseUid: req.user.uid });
-    if (!caller || (caller.role !== 'super_admin' && caller.role !== 'hr')) {
-      return res.status(403).json({ message: 'Unauthorized. Only Admin/HR can upload.' });
+    if (!caller) {
+      return res.status(403).json({ message: 'Unauthorized.' });
     }
 
-    const { userId, type, fileName } = req.body;
+    let { userId, type, fileName } = req.body;
     
-    if (!req.file || !userId || !type || !fileName) {
+    // If caller is NOT admin/hr, they can only upload for themselves
+    if (caller.role !== 'super_admin' && caller.role !== 'hr') {
+      userId = caller._id.toString();
+    } else if (!userId) {
+      userId = caller._id.toString(); // Default to self for admin/hr if not provided
+    }
+
+    if (!req.file || !type || !fileName) {
       return res.status(400).json({ message: 'Missing required fields' });
     }
 
@@ -802,7 +845,7 @@ app.get('/api/analytics', verifyToken, async (req, res) => {
 
     // 4. Points by Department
     const pointsByDept = await User.aggregate([
-      { $group: { _id: "$department", totalPoints: { $sum: "$gamification.points" } } }
+      { $group: { _id: "$department", totalPoints: { $sum: "$points" } } }
     ]);
 
     res.json({
@@ -841,6 +884,11 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
   });
+});
+
+app.use((err, req, res, next) => {
+  console.error('GLOBAL EXPRESS ERROR:', err);
+  res.status(500).json({ message: 'Global error', error: err.message, stack: err.stack });
 });
 
 // Start Server

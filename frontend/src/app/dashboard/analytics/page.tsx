@@ -185,7 +185,7 @@ export default function AnalyticsPage() {
                   outerRadius={100}
                   dataKey="count"
                   nameKey="_id"
-                  label={({ _id, percent }) => `${_id} ${(percent * 100).toFixed(0)}%`}
+                  label={(props: any) => `${props.name || props._id || ''} ${(((props.percent || 0) * 100)).toFixed(0)}%`}
                 >
                   {data?.leaves.map((entry, index) => {
                     let color = '#4a8dff';

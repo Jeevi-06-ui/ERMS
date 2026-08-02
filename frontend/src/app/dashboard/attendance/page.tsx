@@ -6,6 +6,7 @@ import { auth } from "@/lib/firebase";
 
 export default function AttendancePage() {
   const [logs, setLogs] = useState<any[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   // Get today's date in local timezone YYYY-MM-DD
   const getLocalToday = () => {
@@ -16,26 +17,32 @@ export default function AttendancePage() {
   const [selectedDate, setSelectedDate] = useState(getLocalToday());
   const [selectedRole, setSelectedRole] = useState("intern");
 
-  const fetchLogs = async () => {
+  const fetchData = async () => {
     setLoading(true);
     try {
       const token = await auth.currentUser?.getIdToken();
-      const response = await fetch(`http://localhost:5000/api/attendance?date=${selectedDate}&role=${selectedRole}`, {
+      
+      const usersRes = await fetch(`http://localhost:5000/api/users?role=${selectedRole}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (response.ok) {
-        const data = await response.json();
-        setLogs(data);
-      }
+      const usersData = await usersRes.json();
+      
+      const logsRes = await fetch(`http://localhost:5000/api/attendance?date=${selectedDate}&role=${selectedRole}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const logsData = await logsRes.json();
+      
+      if (usersRes.ok) setUsers(usersData);
+      if (logsRes.ok) setLogs(logsData);
     } catch (error) {
-      console.error("Failed to fetch attendance logs", error);
+      console.error("Failed to fetch attendance data", error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchLogs();
+    fetchData();
   }, [selectedDate, selectedRole]);
 
   return (
@@ -83,7 +90,7 @@ export default function AttendancePage() {
               <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Member Name</th>
               <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Email</th>
               <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Department</th>
-              <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Date & Time</th>
+              <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Time Marked</th>
               <th className="px-6 py-4 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">Status</th>
             </tr>
           </thead>
@@ -94,27 +101,35 @@ export default function AttendancePage() {
                   <Loader2 className="w-8 h-8 text-[var(--accent)] animate-spin mx-auto" />
                 </td>
               </tr>
-            ) : logs.length === 0 ? (
+            ) : users.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-20 text-center text-[var(--muted)]">
-                  <CalendarClock className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>No attendance logs found for this date.</p>
+                  <p>No members found for this role.</p>
                 </td>
               </tr>
             ) : (
-              logs.map((log) => (
-                <tr key={log._id} className="hover:bg-[var(--surface-hover)] transition-colors group">
-                  <td className="px-6 py-4 font-medium text-[var(--foreground)]">{log.userId?.name || 'Unknown'}</td>
-                  <td className="px-6 py-4 text-[var(--muted)]">{log.userId?.email || 'N/A'}</td>
-                  <td className="px-6 py-4 text-[var(--muted)]">{log.userId?.department || 'N/A'}</td>
-                  <td className="px-6 py-4 text-[var(--muted)]">{new Date(log.date).toLocaleString()}</td>
-                  <td className="px-6 py-4">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-green-500/20 bg-green-500/10 text-green-400">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> {log.status.toUpperCase()}
-                    </span>
-                  </td>
-                </tr>
-              ))
+              users.map((user) => {
+                const log = logs.find((l) => l.userId?._id === user._id || l.userId === user._id);
+                return (
+                  <tr key={user._id} className="hover:bg-[var(--surface-hover)] transition-colors group">
+                    <td className="px-6 py-4 font-medium text-[var(--foreground)]">{user.name}</td>
+                    <td className="px-6 py-4 text-[var(--muted)]">{user.email}</td>
+                    <td className="px-6 py-4 text-[var(--muted)]">{user.department || 'None'}</td>
+                    <td className="px-6 py-4 text-[var(--muted)]">{log ? new Date(log.date).toLocaleTimeString() : '--:--'}</td>
+                    <td className="px-6 py-4">
+                      {log ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-green-500/20 bg-green-500/10 text-green-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> PRESENT
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-red-500/20 bg-red-500/10 text-red-400">
+                          <XCircle className="w-3.5 h-3.5" /> ABSENT
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
