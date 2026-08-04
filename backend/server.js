@@ -118,9 +118,12 @@ app.get('/api/auth/me', verifyToken, async (req, res) => {
 app.get('/api/debug', (req, res) => {
   res.json({
     status: 'ok',
-    version: '1.0.3',
+    version: '1.0.4',
     timestamp: new Date(),
-    authFallback: 'unconditional'
+    authFallback: 'unconditional',
+    smtpHost: process.env.SMTP_HOST || 'smtp.gmail.com',
+    smtpPort: process.env.SMTP_PORT || '587',
+    emailUser: process.env.EMAIL_USER || 'undefined'
   });
 });
 
