@@ -38,8 +38,9 @@ async function sendEmail(to, subject, html) {
   try {
     const t = await initTransporter();
     
+    const fromEmail = process.env.EMAIL_FROM || 'jeevixtechnologies@gmail.com';
     const info = await t.sendMail({
-      from: `"Jeevix ERMS" <${process.env.EMAIL_USER}>`,
+      from: `"Jeevix ERMS" <${fromEmail}>`,
       to: to,
       subject: subject,
       html: html,
