@@ -13,32 +13,34 @@ router.post('/upload', verifyToken, upload.single('file'), async (req, res) => {
         // The Cloudinary URL is returned in req.file.path
         const fileUrl = req.file ? req.file.path : 'https://mock.url/document.pdf'; 
         
-        // Use provided userId or fallback to the uploader
-        const targetUserId = req.body.userId || req.user._id;
+        const caller = await User.findOne({ firebaseUid: req.user.uid });
+        const targetUserId = req.body.userId || (caller ? caller._id : null);
+
+        if (!targetUserId) {
+            return res.status(400).json({ message: "Target user ID is required" });
+        }
 
         const newDoc = new Document({
             userId: targetUserId,
             fileUrl,
             type: type || 'other',
             fileName: fileName || 'Uploaded Document',
-            uploadedBy: req.user._id
+            uploadedBy: caller ? caller._id : targetUserId
         });
 
         await newDoc.save();
 
-        // If the document is assigned to a specific user, email them in the background (no await blocking)
-        if (targetUserId.toString() !== req.user._id.toString() || type === 'offer_letter' || type === 'certificate') {
-            const targetUser = await User.findById(targetUserId);
-            if (targetUser && targetUser.email) {
-                sendEmail(
-                    targetUser.email,
-                    "New Document Uploaded to Your Profile",
-                    `<h2>A new document has been uploaded for you.</h2>
-                     <p>Document Type: <strong>${type.replace('_', ' ').toUpperCase()}</strong></p>
-                     <p>File Name: ${fileName}</p>
-                     <p>Please log in to the ERMS dashboard to view and download your document.</p>`
-                ).catch(err => console.error('Failed to send document email:', err));
-            }
+        // Send email to target user in background (no await blocking)
+        const targetUser = await User.findById(targetUserId);
+        if (targetUser && targetUser.email) {
+            sendEmail(
+                targetUser.email,
+                "New Document Uploaded to Your Profile",
+                `<h2>A new document has been uploaded for you.</h2>
+                 <p>Document Type: <strong>${(type || 'document').replace('_', ' ').toUpperCase()}</strong></p>
+                 <p>File Name: ${fileName || 'Document'}</p>
+                 <p>Please log in to the ERMS dashboard to view and download your document.</p>`
+            ).catch(err => console.error('Failed to send document email:', err));
         }
 
         res.status(201).json({ message: "Document uploaded successfully", document: newDoc });
