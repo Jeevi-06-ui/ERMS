@@ -7,8 +7,8 @@ async function initTransporter() {
   if (!transporter) {
     transporter = nodemailer.createTransport({
       host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
+      port: 587,
+      secure: false, // use STARTTLS on port 587
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
@@ -16,7 +16,8 @@ async function initTransporter() {
       tls: {
         rejectUnauthorized: false
       },
-      family: 4 // Force IPv4 to prevent connection timeouts/unreachable IPv6 routes in Render
+      family: 4, // Force IPv4
+      connectionTimeout: 10000 // 10 seconds connection timeout
     });
     console.log(`[Email Service] Connected to real Gmail SMTP via ${process.env.EMAIL_USER}`);
   }
