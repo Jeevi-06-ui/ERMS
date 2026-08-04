@@ -118,10 +118,32 @@ app.get('/api/auth/me', verifyToken, async (req, res) => {
 app.get('/api/debug', (req, res) => {
   res.json({
     status: 'ok',
-    version: '1.0.2',
+    version: '1.0.3',
     timestamp: new Date(),
     authFallback: 'unconditional'
   });
+});
+
+// Test email sending endpoint to diagnose SMTP issues on Render
+app.get('/api/test-email', async (req, res) => {
+  try {
+    console.log('[Test Email] Attempting to send test email...');
+    const info = await sendEmail(
+      'jeevithp925@gmail.com',
+      'Render SMTP Test',
+      '<h3>Render SMTP Test Works!</h3><p>Your email service is configured correctly on Render.</p>'
+    );
+    res.json({ success: true, info });
+  } catch (error) {
+    console.error('[Test Email Error]:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'SMTP Test Failed',
+      error: error.message, 
+      code: error.code,
+      command: error.command
+    });
+  }
 });
 
 // --- USER MANAGEMENT ROUTES ---
