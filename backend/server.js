@@ -230,7 +230,22 @@ app.delete('/api/users/:id', verifyToken, async (req, res) => {
       // Proceed to delete from MongoDB even if Firebase fails (e.g. if already deleted manually)
     }
 
-    // 2. Delete from MongoDB
+    // 2. Cascade delete/cleanup associated user data to prevent dangling refs & UI crashes
+    const userId = targetUser._id;
+    await Attendance.deleteMany({ userId }).catch(err => console.error('Error deleting user attendance:', err));
+    await Leave.deleteMany({ userId }).catch(err => console.error('Error deleting user leaves:', err));
+    await Document.deleteMany({ userId }).catch(err => console.error('Error deleting user documents:', err));
+    await Subtask.updateMany({ assignedTo: userId }, { $set: { assignedTo: null } }).catch(err => console.error('Error unassigning user from subtasks:', err));
+    await Project.updateMany({ members: userId }, { $pull: { members: userId } }).catch(err => console.error('Error removing user from projects:', err));
+    
+    try {
+      const Report = require('./models/Report');
+      await Report.deleteMany({ internId: userId });
+    } catch (reportErr) {
+      console.error('Error deleting user reports:', reportErr);
+    }
+
+    // 3. Delete from MongoDB
     await User.findByIdAndDelete(req.params.id);
 
     res.json({ message: 'User deleted successfully' });
