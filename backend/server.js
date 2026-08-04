@@ -699,6 +699,20 @@ app.patch('/api/leaves/:id/status', verifyToken, async (req, res) => {
       .populate('userId', 'name email department role')
       .populate('reviewedBy', 'name');
 
+    // Send email notification to user about leave status update (in background, non-blocking)
+    if (updatedLeave.userId && updatedLeave.userId.email) {
+      sendEmail(
+        updatedLeave.userId.email,
+        `Leave Request Status: ${status.toUpperCase()}`,
+        `<h2>Your leave request status has been updated</h2>
+         <p>Status: <strong style="color: ${status === 'approved' ? 'green' : 'red'}">${status.toUpperCase()}</strong></p>
+         <p>Date Range: ${leave.startDate ? new Date(leave.startDate).toLocaleDateString() : ''} to ${leave.endDate ? new Date(leave.endDate).toLocaleDateString() : ''}</p>
+         <p>Reason: ${leave.reason || 'No reason provided'}</p>
+         <p>Reviewed By: ${caller.name}</p>
+         <p>Please log in to the ERMS dashboard for more details.</p>`
+      ).catch(err => console.error('Failed to send leave status email:', err));
+    }
+
     res.json({ message: `Leave ${status}`, leave: updatedLeave });
   } catch (error) {
     console.error('Error updating leave status:', error);
@@ -753,6 +767,19 @@ app.post('/api/users/:id/review', verifyToken, async (req, res) => {
 
     await targetUser.save();
 
+    // Send email notification to targetUser about new review (in background, non-blocking)
+    if (targetUser.email) {
+      sendEmail(
+        targetUser.email,
+        "New Performance Review Received",
+        `<h2>A new performance review has been added to your profile</h2>
+         <p>Rating: <strong>${rating}/5 Stars</strong></p>
+         <p>Comment: ${comment || 'No comment provided'}</p>
+         <p>Reviewer: ${caller.name}</p>
+         <p>Please log in to the ERMS dashboard to view your updated badges and scores.</p>`
+      ).catch(err => console.error('Failed to send review email:', err));
+    }
+
     res.json({ message: 'Review added successfully', user: targetUser });
   } catch (error) {
     console.error('Error adding review:', error);
@@ -798,6 +825,22 @@ app.post('/api/projects/:id/subtasks', verifyToken, async (req, res) => {
       .populate('assignedTo', 'name email')
       .populate('createdBy', 'name');
       
+    // Send email to the assigned user (in the background, non-blocking)
+    if (populated.assignedTo && populated.assignedTo.email) {
+      Project.findById(req.params.id).then(project => {
+        const projectTitle = project ? project.title : 'Project';
+        sendEmail(
+          populated.assignedTo.email,
+          "New Task Assigned: " + title,
+          `<h2>You have been assigned a new task</h2>
+           <p>Task: <strong>${title}</strong></p>
+           <p>Project: <strong>${projectTitle}</strong></p>
+           <p>Description: ${description || 'No description provided'}</p>
+           <p>Log in to Jeevix ERMS to start working on it.</p>`
+        ).catch(err => console.error('Failed to send subtask assignment email:', err));
+      }).catch(err => console.error('Failed to find project for task notification:', err));
+    }
+
     res.status(201).json({ message: 'Subtask created', subtask: populated });
   } catch (error) {
     console.error('Error creating subtask:', error);

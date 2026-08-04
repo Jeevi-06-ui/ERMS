@@ -3,6 +3,7 @@ const router = express.Router();
 const Report = require('../models/Report');
 const User = require('../models/User');
 const { verifyToken } = require('../middleware/auth');
+const { sendEmail } = require('../services/emailService');
 
 // Intern submits a daily report
 router.post('/', verifyToken, async (req, res) => {
@@ -90,7 +91,24 @@ router.patch('/:id/review', verifyToken, async (req, res) => {
             }
         }
 
-        const populated = await Report.findById(report._id).populate('internId', 'name').populate('mentorReview.reviewedBy', 'name');
+        const populated = await Report.findById(report._id)
+            .populate('internId', 'name email')
+            .populate('mentorReview.reviewedBy', 'name');
+
+        // Send email to intern about report review (in background, non-blocking)
+        if (populated.internId && populated.internId.email) {
+            sendEmail(
+                populated.internId.email,
+                "Daily Report Reviewed: " + new Date(report.date).toLocaleDateString(),
+                `<h2>Your daily report has been reviewed</h2>
+                 <p>Status: <strong style="color: ${status === 'approved' ? 'green' : 'orange'}">${status.toUpperCase()}</strong></p>
+                 <p>Quality Score: <strong>${qualityScore}/10</strong></p>
+                 <p>Feedback: ${feedback || 'No feedback provided'}</p>
+                 <p>Reviewed By: ${caller.name}</p>
+                 <p>Please log in to the ERMS dashboard to check your updated points and reviews.</p>`
+            ).catch(err => console.error('Failed to send report review email:', err));
+        }
+
         res.json({ message: 'Report reviewed', report: populated });
     } catch (err) {
         console.error('Error reviewing report:', err);
