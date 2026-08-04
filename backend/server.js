@@ -185,8 +185,8 @@ app.post('/api/users', verifyToken, async (req, res) => {
 
     await newUser.save();
     
-    // 3. Send Welcome Email via Nodemailer
-    await sendEmail(
+    // 3. Send Welcome Email via Nodemailer in the background (no await blocking)
+    sendEmail(
       email,
       "Welcome to Jeevix ERMS",
       `<h2>Welcome to Jeevix, ${name}!</h2>
@@ -197,7 +197,7 @@ app.post('/api/users', verifyToken, async (req, res) => {
          <li><strong>Password:</strong> ${password}</li>
        </ul>
        <p>Please log in to the ERMS dashboard and change your password when possible.</p>`
-    ).catch(err => console.error('Failed to send welcome email:', err));
+    ).catch(err => console.error('Failed to send welcome email in background:', err));
     
     res.status(201).json({ message: 'User created successfully', user: newUser });
   } catch (error) {
@@ -351,22 +351,23 @@ app.post('/api/projects', verifyToken, async (req, res) => {
 
     await newProject.save();
 
-    // Send email to all assigned members
+    // Send email to all assigned members in the background (no await blocking)
     if (members && members.length > 0) {
-      const assignedUsers = await User.find({ _id: { $in: members } });
-      for (const u of assignedUsers) {
-        if (u.email) {
-          await sendEmail(
-            u.email,
-            "New Project Assignment: " + title,
-            `<h2>You have been assigned to a new project</h2>
-             <p>Project: <strong>${title}</strong></p>
-             <p>Description: ${description}</p>
-             <p>Priority: ${priority || 'medium'}</p>
-             <p>Log in to Jeevix ERMS to view your tasks.</p>`
-          ).catch(err => console.error('Failed to send project assignment email:', err));
-        }
-      }
+      User.find({ _id: { $in: members } }).then(assignedUsers => {
+        assignedUsers.forEach(u => {
+          if (u.email) {
+            sendEmail(
+              u.email,
+              "New Project Assignment: " + title,
+              `<h2>You have been assigned to a new project</h2>
+               <p>Project: <strong>${title}</strong></p>
+               <p>Description: ${description}</p>
+               <p>Priority: ${priority || 'medium'}</p>
+               <p>Log in to Jeevix ERMS to view your tasks.</p>`
+            ).catch(err => console.error('Failed to send project assignment email:', err));
+          }
+        });
+      }).catch(err => console.error('Failed to find users for project notification:', err));
     }
 
     res.status(201).json({ message: 'Project created successfully', project: newProject });

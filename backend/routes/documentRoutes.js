@@ -26,11 +26,11 @@ router.post('/upload', verifyToken, upload.single('file'), async (req, res) => {
 
         await newDoc.save();
 
-        // If the document is assigned to a specific user, email them
+        // If the document is assigned to a specific user, email them in the background (no await blocking)
         if (targetUserId.toString() !== req.user._id.toString() || type === 'offer_letter' || type === 'certificate') {
             const targetUser = await User.findById(targetUserId);
             if (targetUser && targetUser.email) {
-                await sendEmail(
+                sendEmail(
                     targetUser.email,
                     "New Document Uploaded to Your Profile",
                     `<h2>A new document has been uploaded for you.</h2>
