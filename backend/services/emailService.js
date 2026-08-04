@@ -15,7 +15,8 @@ async function initTransporter() {
       },
       tls: {
         rejectUnauthorized: false
-      }
+      },
+      family: 4 // Force IPv4 to prevent connection timeouts/unreachable IPv6 routes in Render
     });
     console.log(`[Email Service] Connected to real Gmail SMTP via ${process.env.EMAIL_USER}`);
   }
