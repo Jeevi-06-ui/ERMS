@@ -202,6 +202,9 @@ app.post('/api/users', verifyToken, async (req, res) => {
     res.status(201).json({ message: 'User created successfully', user: newUser });
   } catch (error) {
     console.error('Error creating user:', error);
+    if (error.code === 11000 || (error.message && error.message.includes('E11000'))) {
+      return res.status(400).json({ message: 'Email address is already registered' });
+    }
     res.status(500).json({ message: 'Server error creating user' });
   }
 });
