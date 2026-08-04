@@ -114,6 +114,16 @@ app.get('/api/auth/me', verifyToken, async (req, res) => {
   }
 });
 
+// Debug / health-check route to verify deployed version
+app.get('/api/debug', (req, res) => {
+  res.json({
+    status: 'ok',
+    version: '1.0.2',
+    timestamp: new Date(),
+    authFallback: 'unconditional'
+  });
+});
+
 // --- USER MANAGEMENT ROUTES ---
 
 // Get all users
