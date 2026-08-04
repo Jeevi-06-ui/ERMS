@@ -6,11 +6,16 @@ let transporter;
 async function initTransporter() {
   if (!transporter) {
     transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
+      tls: {
+        rejectUnauthorized: false
+      }
     });
     console.log(`[Email Service] Connected to real Gmail SMTP via ${process.env.EMAIL_USER}`);
   }
@@ -28,7 +33,7 @@ async function sendEmail(to, subject, html) {
     const t = await initTransporter();
     
     const info = await t.sendMail({
-      from: '"Jeevix ERMS" <jeevixtechnologies@gmail.com>',
+      from: `"Jeevix ERMS" <${process.env.EMAIL_USER}>`,
       to: to,
       subject: subject,
       html: html,
