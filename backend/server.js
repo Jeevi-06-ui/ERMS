@@ -114,11 +114,29 @@ app.get('/api/auth/me', verifyToken, async (req, res) => {
   }
 });
 
+// Root Landing Page & Health Check
+app.get('/', (req, res) => {
+  res.send(`
+    <div style="font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 60px 20px; background: #0f172a; color: #f8fafc; min-height: 100vh; box-sizing: border-box;">
+      <div style="max-width: 600px; margin: 0 auto; background: #1e293b; padding: 40px; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
+        <h1 style="color: #38bdf8; margin-bottom: 8px; font-size: 28px;">🚀 Jeevix ERMS Backend API</h1>
+        <p style="color: #94a3b8; margin-top: 0;">Status: <strong style="color: #4ade80;">ONLINE (v1.0.5)</strong></p>
+        <hr style="border: 0; border-top: 1px solid #334155; margin: 24px 0;" />
+        <p style="color: #cbd5e1;">Available API Endpoints:</p>
+        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap;">
+          <a href="/api/debug" style="background: #0284c7; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">System Debug Info</a>
+          <a href="/api/test-email" style="background: #059669; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">Test Email Service</a>
+        </div>
+      </div>
+    </div>
+  `);
+});
+
 // Debug / health-check route to verify deployed version
 app.get('/api/debug', (req, res) => {
   res.json({
     status: 'ok',
-    version: '1.0.4',
+    version: '1.0.5',
     timestamp: new Date(),
     authFallback: 'unconditional',
     smtpHost: process.env.SMTP_HOST || 'smtp.gmail.com',
